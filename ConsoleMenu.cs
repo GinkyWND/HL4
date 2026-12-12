@@ -134,3 +134,54 @@ public class ConsoleMenu(BookApiClient api)
         Console.Write($"{label}{suffix}: ");
 
         var input = Console.ReadLine()?.Trim();
+        return string.IsNullOrEmpty(input) && current is not null ? current : input ?? string.Empty;
+    }
+
+    private static int AskInt(string label, int? current)
+    {
+        while (true)
+        {
+            var input = Ask(label, current?.ToString(CultureInfo.CurrentCulture));
+            if (int.TryParse(input, NumberStyles.Integer, CultureInfo.CurrentCulture, out var value))
+                return value;
+
+            Console.WriteLine("Введите целое число.");
+        }
+    }
+
+    private static decimal AskDecimal(string label, decimal? current)
+    {
+        while (true)
+        {
+            var input = Ask(label, current?.ToString(CultureInfo.CurrentCulture));
+            if (decimal.TryParse(input, NumberStyles.Number, CultureInfo.CurrentCulture, out var value))
+                return value;
+
+            Console.WriteLine("Введите число (например, 750 или 750,50).");
+        }
+    }
+
+    private static int AskId()
+    {
+        while (true)
+        {
+            Console.Write("Id книги: ");
+            if (int.TryParse(Console.ReadLine(), out var id) && id > 0)
+                return id;
+
+            Console.WriteLine("Введите положительное целое число.");
+        }
+    }
+
+    // ---------- Вывод ----------
+
+    private static void PrintHeader() =>
+        Console.WriteLine($"{"Id",-4} {"Название",-32} {"Автор",-24} {"Год",-6} {"Цена",10}");
+
+    private static void PrintBook(BookDto b) =>
+        Console.WriteLine($"{b.Id,-4} {Trim(b.Title, 32),-32} {Trim(b.Author, 24),-24} {b.Year,-6} {b.Price,10:N2}");
+
+    /// <summary>Обрезает строку, чтобы таблица оставалась ровной.</summary>
+    private static string Trim(string value, int max) =>
+        value.Length <= max ? value : value[..(max - 1)] + "…";
+}
